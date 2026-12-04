@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const NAV_ITEMS = [
   { name: 'Path', id: 'path' },
@@ -12,12 +12,21 @@ const NAV_ITEMS = [
   { name: 'Contact', id: 'contact' },
 ]
 
-/** Which section is currently in the middle band of the screen. */
+/**
+ * Which section is in the middle band of the screen. At the very bottom of the
+ * page the last section wins, since it can be too short to reach the middle.
+ * Clicking a link highlights it right away and holds it while the page scrolls there.
+ */
 function useActiveSection() {
   const [active, setActive] = useState<string | null>(null)
+  const lockUntil = useRef(0)
+  const atBottom = useRef(false)
+
   useEffect(() => {
+    const last = NAV_ITEMS[NAV_ITEMS.length - 1].id
     const obs = new IntersectionObserver(
       (entries) => {
+        if (atBottom.current || Date.now() < lockUntil.current) return
         entries.forEach((e) => {
           if (e.isIntersecting) setActive(e.target.id)
         })
@@ -29,6 +38,23 @@ function useActiveSection() {
       if (el) obs.observe(el)
     })
     const onScroll = () => {
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8
+      if (Date.now() < lockUntil.current) return
+      if (bottom) {
+        atBottom.current = true
+        setActive(last)
+        return
+      }
+      if (atBottom.current) {
+        atBottom.current = false
+        // Let the observer take over again from the section in the middle band.
+        const mid = window.innerHeight / 2
+        const current = NAV_ITEMS.map(({ id }) => document.getElementById(id)).find((el) => {
+          const r = el?.getBoundingClientRect()
+          return r && r.top <= mid && r.bottom >= mid
+        })
+        if (current) setActive(current.id)
+      }
       if (window.scrollY < window.innerHeight * 0.5) setActive(null)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -37,7 +63,12 @@ function useActiveSection() {
       window.removeEventListener('scroll', onScroll)
     }
   }, [])
-  return active
+
+  const select = (id: string) => {
+    lockUntil.current = Date.now() + 1000
+    setActive(id)
+  }
+  return [active, select] as const
 }
 
 function useScrolledPast(fraction: number) {
@@ -84,7 +115,7 @@ function ThemeToggle() {
 
 export function Menu() {
   const [open, setOpen] = useState(false)
-  const active = useActiveSection()
+  const [active, select] = useActiveSection()
   const showName = useScrolledPast(0.6)
 
   return (
@@ -126,6 +157,7 @@ export function Menu() {
                   )}
                   <a
                     href={`#${item.id}`}
+                    onClick={() => select(item.id)}
                     aria-current={isActive ? 'true' : undefined}
                     className={`relative block rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                       isActive ? 'text-on-accent' : 'text-body hover:text-accent-text'
@@ -166,7 +198,10 @@ export function Menu() {
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      select(item.id)
+                      setOpen(false)
+                    }}
                     className={`block rounded-2xl px-4 py-2.5 font-medium ${
                       active === item.id ? 'bg-accent text-on-accent' : 'text-fg hover:bg-accent-soft'
                     }`}
