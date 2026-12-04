@@ -1,143 +1,86 @@
 'use client'
-import { MenuIcon, MonitorIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import React, { useEffect, useState } from 'react'
-import { AnimatedBackground } from './animated-background';
+import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react'
+import { useTheme } from 'next-themes'
+import { useEffect, useState } from 'react'
 
-function ThemeSwitch() {
+const NAV_ITEMS = [
+  { name: 'Now', href: '#now' },
+  { name: 'Experience', href: '#experience' },
+  { name: 'Projects', href: '#projects' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Contact', href: '#contact' },
+]
+
+function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
 
-  const THEMES_OPTIONS = [
-    {
-      label: 'Light',
-      id: 'light',
-      icon: <SunIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'Dark',
-      id: 'dark',
-      icon: <MoonIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'System',
-      id: 'system',
-      icon: <MonitorIcon className="h-5 w-5" />,
-    },
-  ]
+  useEffect(() => setMounted(true), [])
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
-    return null
-  }
-
+  const isDark = mounted && resolvedTheme === 'dark'
   return (
-    <AnimatedBackground
-      className="pointer-events-none rounded-lg bg-zinc-100 dark:bg-zinc-800"
-      defaultValue={theme}
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.2,
-      }}
-      enableHover={false}
-      onValueChange={(id) => {
-        setTheme(id as string)
-      }}
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-orange-100 hover:text-orange-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-amber-300"
     >
-      {THEMES_OPTIONS.map((theme) => {
-        return (
-          <button
-            key={theme.id}
-            className="inline-flex h-8 w-8 items-center justify-center text-zinc-500 transition-colors duration-100 focus-visible:outline-2 data-[checked=true]:text-zinc-950 dark:text-zinc-400 dark:data-[checked=true]:text-zinc-50"
-            type="button"
-            aria-label={`Switch to ${theme.label} theme`}
-            data-id={theme.id}
-          >
-            {theme.icon}
-          </button>
-        )
-      })}
-    </AnimatedBackground>
+      {mounted ? isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" /> : <span className="h-5 w-5" />}
+    </button>
   )
 }
 
 export function Menu() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const navitems = [
-    { name: 'About Me', href: '#' },
-    { name: 'Technologies', href: '#technologies' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Education', href: '#education' },    
-    { name: 'Experience', href: '#experience' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  const [open, setOpen] = useState(false)
 
   return (
-    <div className="sticky top-0 z-10 bg-gray-200 dark:bg-zinc-950 w-full py-3.5 pb-2.25 border-b border-zinc-200 dark:border-zinc-800">
+    <nav className="sticky top-0 z-20 w-full border-b border-orange-100/80 bg-cream/85 backdrop-blur dark:border-stone-800 dark:bg-night/85">
+      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
+        <a href="#top" className="font-semibold tracking-tight text-ink dark:text-stone-100">
+          Saheel Sarker
+        </a>
 
-      <div className="pl-4 z-20">
-        <button
-          className="md:hidden text-zinc-800 dark:text-zinc-200 z-20"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle Menu"
-        >
-          {isMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
-        </button>
-      </div>
-
-      <div className="hidden md:flex justify-center items-center space-x-1.75">
-          <div className="flex-1 ml-10" />
-          <AnimatedBackground
-          className="pointer-events-none rounded-lg bg-zinc-100 dark:bg-zinc-800"
-          defaultValue={navitems[0].name}
-          transition={{
-            type: 'spring',
-            bounce: 0,
-            duration: 0.2,
-          }}
-          enableHover={false}
-        >
-        {navitems.map((item, index) => (
-          <a
-            key={index}
-            href={item.href}
-            data-id={item.name}
-            className="inline-flex text-lg px-3 py-1 items-center justify-center text-zinc-700 focus-visible:outline-2 data-[checked=true]:text-zinc-950 dark:text-zinc-400 dark:data-[checked=true]:text-zinc-50 cursor-none hover:scale-105 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all duration-100 ease-in-out"
-          >
-            {item.name}
-          </a>
-        ))}
-        </AnimatedBackground>
-        <div className="flex flex-1 justify-end mr-10" >
-          <ThemeSwitch />
-        </div>
-      </div>
-
-      {isMenuOpen && (
-        <div className="h-screen bg-white dark:bg-black flex flex-col items-center justify-center overflow-y-auto px-4 py-8 space-y-4 md:hidden z-10">
-          {navitems.map((item, index) => (
+        <div className="hidden items-center gap-1 md:flex">
+          {NAV_ITEMS.map((item) => (
             <a
-              key={index}
+              key={item.href}
               href={item.href}
-              className="text-zinc-700 dark:text-zinc-300 text-xl py-2"
-              onClick={() => setIsMenuOpen(false)} // Close menu on click
+              className="rounded-full px-3 py-1.5 text-sm text-stone-600 transition-colors hover:bg-orange-100 hover:text-orange-800 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-amber-300"
             >
               {item.name}
             </a>
           ))}
+          <ThemeToggle />
+        </div>
 
-          <div className="mt-6">
-            <ThemeSwitch />
-          </div>
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-700 dark:text-stone-200"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
 
-          
+      {open && (
+        <div className="border-t border-orange-100 px-4 pb-4 md:hidden dark:border-stone-800">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-2 py-2.5 text-stone-700 hover:bg-orange-100 dark:text-stone-200 dark:hover:bg-stone-800"
+            >
+              {item.name}
+            </a>
+          ))}
         </div>
       )}
-    </div>
-  );
+    </nav>
+  )
 }

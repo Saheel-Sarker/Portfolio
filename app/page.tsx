@@ -1,341 +1,272 @@
-'use client'
-import { motion } from 'motion/react'
-import { ArrowUpRight, ChevronDown, ChevronDownSquare, ChevronUp, ChevronUpCircle, ChevronUpSquare, FolderGit, GitBranch, Github, Link2, MoveUpRight, SquareArrowOutUpRight, XIcon, Youtube } from 'lucide-react'
-import { Spotlight } from '@/components/ui/spotlight'
-import { Magnetic } from '@/components/ui/magnetic'
+import { ArrowUpRight, FileText, Github, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react'
+import type { ReactNode } from 'react'
 import {
-  MorphingDialog,
-  MorphingDialogTrigger,
-  MorphingDialogContent,
-  MorphingDialogClose,
-  MorphingDialogContainer,
-} from '@/components/ui/morphing-dialog'
-import Link from 'next/link'
-import { AnimatedBackground } from '@/components/ui/animated-background'
-import {
-  PROJECTS,
-  WORK_EXPERIENCE,
-  BLOG_POSTS,
-  TECHNOLOGIES,
-  EMAIL,
-  PHONE,
-  SOCIAL_LINKS,
   EDUCATION,
+  EMAIL,
+  EXPERIENCE,
+  GITHUB,
+  HEADLINE,
+  INTRO,
+  LINKEDIN,
+  LOCATION,
+  NAME,
+  PHONE,
+  PHONE_DISPLAY,
+  PROJECTS,
+  RESEARCH,
+  RESUME,
+  SKILLS,
 } from './data'
-import { Timeline } from '@/components/ui/TimeLine'
-import { TechnologiesGrid } from '@/components/ui/TechnologiesGrid'
-import { Education } from '@/components/ui/Education'
-import { Tooltip } from 'react-tooltip'
-import { Disclosure, DisclosureContent, DisclosureTrigger } from '@/components/motion-primitives/disclosure'
-import { useState } from 'react'
 
-const VARIANTS_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-}
-
-const VARIANTS_SECTION = {
-  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
-}
-
-const TRANSITION_SECTION = {
-  duration: 0.3,
-}
-
-type ProjectVideoProps = {
-  src: string
-}
-
-type ProjectImgProps = {
-  img: string
-}
-
-function ProjectVideo({ src }: ProjectVideoProps) {
+function Section({ id, title, kicker, children }: { id: string; title: string; kicker?: string; children: ReactNode }) {
   return (
-    <MorphingDialog
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.3,
-      }}
+    <section id={id} className="scroll-mt-24">
+      {kicker && (
+        <p className="mb-1 text-sm font-medium uppercase tracking-wider text-orange-600 dark:text-amber-400">{kicker}</p>
+      )}
+      <h2 className="mb-6 text-2xl font-semibold tracking-tight">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Chip({ children }: { children: ReactNode }) {
+  return (
+    <span className="rounded-full bg-orange-100/70 px-2.5 py-1 text-xs font-medium text-orange-900 dark:bg-stone-800 dark:text-amber-200">
+      {children}
+    </span>
+  )
+}
+
+function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={`min-w-0 rounded-2xl border border-orange-100 bg-white/80 p-5 shadow-sm shadow-orange-900/5 dark:border-stone-800 dark:bg-night-soft dark:shadow-none ${className}`}
     >
-      <MorphingDialogTrigger>
-        <video
-          src={src}
-          autoPlay
-          loop
-          muted
-          className="aspect-video w-full cursor-zoom-in rounded-xl"
+      {children}
+    </div>
+  )
+}
+
+function IconLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+  const external = href.startsWith('http')
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-orange-100 hover:text-orange-700 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-amber-300"
+    >
+      {children}
+    </a>
+  )
+}
+
+const buttonBase =
+  'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500'
+const buttonPrimary = `${buttonBase} bg-orange-600 text-white hover:bg-orange-700 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300`
+const buttonSecondary = `${buttonBase} border border-orange-200 bg-white/70 text-stone-800 hover:border-orange-300 hover:bg-orange-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800`
+
+export default function Home() {
+  return (
+    <main id="top" className="space-y-24 pb-8">
+      {/* Hero */}
+      <section className="relative isolate pt-14 sm:pt-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-10 -right-24 -z-10 h-72 w-72 rounded-full bg-gradient-to-br from-amber-200 via-orange-200 to-rose-200 opacity-70 blur-3xl dark:from-amber-500/20 dark:via-orange-500/15 dark:to-rose-500/10"
         />
-      </MorphingDialogTrigger>
-      <MorphingDialogContainer>
-        <MorphingDialogContent className="relative aspect-video rounded-2xl bg-zinc-50 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950 dark:ring-zinc-800/50">
-          <video
-            src={src}
-            autoPlay
-            loop
-            muted
-            className="aspect-video h-[50vh] w-full rounded-xl md:h-[70vh]"
-          />
-        </MorphingDialogContent>
-        <MorphingDialogClose
-          className="fixed top-6 right-6 h-fit w-fit rounded-full bg-white p-1"
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { delay: 0.3, duration: 0.1 },
-            },
-            exit: { opacity: 0, transition: { duration: 0 } },
-          }}
-        >
-          <XIcon className="h-5 w-5 text-zinc-500" />
-        </MorphingDialogClose>
-      </MorphingDialogContainer>
-    </MorphingDialog>
-  )
-}
-
-function ProjectImg({img} : ProjectImgProps) {
-  return (
-    <MorphingDialog
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.3,
-      }}
-    >
-      <MorphingDialogTrigger>
-        <img
-          src={img}
-          className="w-full cursor-zoom-in rounded-xl"
-        />
-      </MorphingDialogTrigger>
-      <MorphingDialogContainer>
-        <MorphingDialogContent className="relative rounded-2xl bg-zinc-50 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950 dark:ring-zinc-800/50">
-          <img
-            src={img}
-            className="h-[50vh] w-full rounded-xl md:h-[70vh]"
-          />
-        </MorphingDialogContent>
-        <MorphingDialogClose
-          className="fixed top-6 right-6 h-fit w-fit rounded-full bg-white p-1"
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { delay: 0.3, duration: 0.1 },
-            },
-            exit: { opacity: 0, transition: { duration: 0 } },
-          }}
-        >
-          <XIcon className="h-5 w-5 text-zinc-500" />
-        </MorphingDialogClose>
-      </MorphingDialogContainer>
-    </MorphingDialog>
-  )
-}
-
-function MagneticSocialLink({
-  children,
-  link,
-  label
-}: {
-  children: React.ReactNode
-  link: string
-  label: string
-}) {
-  return (
-    <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
-      <Link
-        target={label !== 'Phone' && label !== 'Email' ? '_blank' : undefined}
-        href={label === 'Phone' ? `tel:${PHONE}` : (label === 'Email' ? `mailto:${EMAIL}` : link)}
-        className="group relative inline-flex shrink-0 items-center gap-[1px] rounded-full bg-zinc-100 px-2.5 py-1 text-black transition-colors duration-200 hover:bg-zinc-950 hover:text-zinc-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 w-10 h-10 justify-center"
-        data-tooltip-id={label}
-        data-tooltip-content={label}
-      >
-        {children}
-        <Tooltip id={label} place='bottom-start'></Tooltip>
-      </Link>
-    </Magnetic>
-  )
-}
-
-export default function Personal() { 
-  const [expanded, setExpanded] = useState<String[]>([])
-  function handleExpanded(id: string) {
-    if (expanded.includes(id)){
-      setExpanded(expanded => expanded.filter(i => i !== id))
-    }
-    else {
-      setExpanded(expanded => [...expanded, id])
-    }
-  }
-  return (
-    <motion.main
-      className="space-y-24"
-      variants={VARIANTS_CONTAINER}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <div className="flex-1">
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Focused on creating intuitive and performant web experiences.
-            Bridging the gap between design and development.
-          </p>
-          <p className="text-zinc-600 dark:text-zinc-400 mt-2">
-            As an developer, I thrive on identifying unique challenges and
-            building innovative, scalable solutions. My ventures include
-            developing apps and platforms that address real-world problems,
-            combining technical expertise with a vision for impactful,
-            user-centric products.
-          </p>
-          <p className="text-blue-700 dark:text-blue-400 mt-2">
-            <Link href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-              Check out my resume!
-            </Link>
-          </p>
+        <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          Open to full-stack and AI-focused roles
+        </p>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          Hi, I&apos;m {NAME.split(' ')[0]}.
+        </h1>
+        <p className="mt-3 text-lg font-medium text-orange-700 dark:text-amber-300">{HEADLINE}</p>
+        <div className="mt-6 space-y-4 text-lg leading-relaxed text-stone-700 dark:text-stone-300">
+          {INTRO.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </div>
-      </motion.section>
+        <p className="mt-5 inline-flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400">
+          <MapPin className="h-4 w-4" /> {LOCATION} · open to remote or relocation
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={RESUME} target="_blank" rel="noopener noreferrer" className={buttonPrimary}>
+            <FileText className="h-4 w-4" /> Resume
+          </a>
+          <a href={`mailto:${EMAIL}`} className={buttonSecondary}>
+            <Mail className="h-4 w-4" /> Email me
+          </a>
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+            <Linkedin className="h-4 w-4" /> LinkedIn
+          </a>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+            <Github className="h-4 w-4" /> GitHub
+          </a>
+        </div>
+      </section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-        id='technologies'
-        className='scroll-mt-36'
-      >
-        <h3 className="mb-5 text-lg font-medium">Technologies</h3>
-        <TechnologiesGrid technologies={TECHNOLOGIES} />
+      {/* Now */}
+      <Section id="now" kicker="What I'm working on" title="Now">
+        <Card className="bg-gradient-to-br from-white to-amber-50/80 dark:from-night-soft dark:to-night-soft">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="text-lg font-semibold leading-snug">{RESEARCH.title}</h3>
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
+              {RESEARCH.status}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{RESEARCH.subtitle}</p>
+          <ul className="mt-4 space-y-2 text-stone-700 dark:text-stone-300">
+            {RESEARCH.points.map((p) => (
+              <li key={p} className="flex gap-2">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {RESEARCH.stack.map((s) => (
+              <Chip key={s}>{s}</Chip>
+            ))}
+          </div>
+        </Card>
+      </Section>
 
-      </motion.section>
+      {/* Experience */}
+      <Section id="experience" kicker="Where I've worked" title="Experience">
+        <div className="space-y-6">
+          {EXPERIENCE.map((job) => (
+            <Card key={job.id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-lg font-semibold">{job.title}</h3>
+                <p className="text-sm text-stone-500 dark:text-stone-400">{job.dateRange}</p>
+              </div>
+              <p className="text-stone-600 dark:text-stone-400">
+                <span className="font-medium text-orange-700 dark:text-amber-300">{job.company}</span> · {job.location}
+              </p>
+              <ul className="mt-4 space-y-2 text-stone-700 dark:text-stone-300">
+                {job.points.map((p) => (
+                  <li key={p} className="flex gap-2">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {job.stack.map((s) => (
+                  <Chip key={s}>{s}</Chip>
+                ))}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-        id='projects'
-        className='scroll-mt-36'
-      >
-        <h3 className="mb-5 text-lg font-medium">Projects</h3>
+      {/* Projects */}
+      <Section id="projects" kicker="Things I've built" title="Projects">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {PROJECTS.map((project) => (
-            <div key={project.id} className="space-y-2">
-              <div className="relative rounded-2xl bg-zinc-50/40 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950/40 dark:ring-zinc-800/50">
-                {/* <ProjectVideo src={project.video} /> */}
-                {/* <img
+            <Card key={project.id} className="flex min-w-0 flex-col p-3">
+              {project.thumbnail && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
                   src={project.thumbnail}
-                  alt={project.name}
-                  className="w-full rounded-xl object-cover ">
-                  </img> */}
-                  <ProjectImg img={project.thumbnail}/>
-              </div>
-                <div className='flex justify-between'>
-                <p
-                  className="font-base group relative inline-block font-[450] text-zinc-900 dark:text-zinc-50"
-                  
-                >
-                  {project.name} 
-                  <span className="absolute bottom-0.5 left-0 block h-[1px] w-full max-w-0 bg-zinc-900 transition-all duration-200 group-hover:max-w-full"></span>
-                </p>
-                <div className='flex' style={{flexDirection: 'row', gap: '5px'}}>
-                  <Link href={project.github} target="_blank" rel="noopener noreferrer" className='flex text-zinc-600 dark:text-zinc-400 hover:underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-50'>
-                   <Github className='w-5'></Github>
-                  </Link>
-                  {project.youtube && <Link href={project.youtube} target="_blank" rel="noopener noreferrer" className='flex text-zinc-600 dark:text-zinc-400 hover:underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-50'>
-                    <Youtube className='w-5'></Youtube>
-                  </Link>}
-                  {project.link && <Link href={project.link} target="_blank" rel="noopener noreferrer" className='flex text-zinc-600 dark:text-zinc-400 hover:underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-50'>
-                    <SquareArrowOutUpRight className='w-5'></SquareArrowOutUpRight>
-                  </Link>}
-
+                  alt={`Screenshot of ${project.name}`}
+                  loading="lazy"
+                  className="aspect-video w-full rounded-xl border border-orange-100 object-cover object-top dark:border-stone-800"
+                />
+              )}
+              <div className="flex flex-1 flex-col px-2 pt-3 pb-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-semibold">{project.name}</h3>
+                  <div className="flex">
+                    {project.github && (
+                      <IconLink href={project.github} label={`${project.name} on GitHub`}>
+                        <Github className="h-4 w-4" />
+                      </IconLink>
+                    )}
+                    {project.youtube && (
+                      <IconLink href={project.youtube} label={`${project.name} demo video`}>
+                        <Youtube className="h-4 w-4" />
+                      </IconLink>
+                    )}
+                    {project.link && (
+                      <IconLink href={project.link} label={`Open ${project.name}`}>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </IconLink>
+                    )}
                   </div>
                 </div>
-                <p className='text-base text-zinc-600 dark:text-zinc-400'>
+                <p className="mt-1 flex-1 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
                   {project.description}
                 </p>
-                <Disclosure>
-                <DisclosureTrigger>
-                  <div>
-                  <p className='hover:text-zinc-950 dark:hover:text-zinc-50 text-zinc-600 dark:text-zinc-400' onClick={() => handleExpanded(project.id)}
-                    style={{ cursor: 'pointer' }}>{expanded.includes(project.id) ? <ChevronUp></ChevronUp> : <ChevronDown></ChevronDown>}</p>
-                  </div>
-                </DisclosureTrigger>
-                <DisclosureContent>
-                <ul className="mt-2 list-disc list-inside text-zinc-600 dark:text-zinc-400 ml-2.25">
-                  {project.technologies?.map((tech, index) => (
-                    <li key={index}>{tech}</li>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {project.stack.map((s) => (
+                    <Chip key={s}>{s}</Chip>
                   ))}
-                </ul>
-                </DisclosureContent>
-              </Disclosure>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      {/* Skills */}
+      <Section id="skills" kicker="What I work with" title="Skills">
+        <div className="space-y-4">
+          {SKILLS.map((group) => (
+            <div key={group.label} className="sm:flex sm:gap-4">
+              <p className="mb-2 w-36 shrink-0 pt-1 text-sm font-medium text-stone-500 sm:mb-0 dark:text-stone-400">
+                {group.label}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {group.items.map((s) => (
+                  <Chip key={s}>{s}</Chip>
+                ))}
+              </div>
             </div>
           ))}
         </div>
-      </motion.section>
+      </Section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-        id='education'
-        className='scroll-mt-36'
-      >
-        <h3 className="mb-5 text-lg font-medium">Education</h3>
-        <div className="flex flex-col space-y-0">
-          <Education items={EDUCATION} />
-        </div>
-      </motion.section>
-
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-        id='experience'
-        className='scroll-mt-36'
-      >
-        <h3 className="mb-5 text-lg font-medium">Experience</h3>
-        <div className="flex flex-col space-y-0 ">
-          <Timeline items={WORK_EXPERIENCE} />
-        </div>
-      </motion.section>
-
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-        id='contact'
-        className='scroll-mt-36'
-      >
-        <h3 className="mb-5 text-lg font-medium">Connect</h3>
-        <p className="mb-5 text-zinc-600 dark:text-zinc-400">
-          Feel free to contact me at{' '}
-            <Link className="text-blue-700 dark:text-blue-400" href={`mailto:${EMAIL}`}>
-              {EMAIL}
-            </Link>
-          {' '} or {' '}
-          <Link className="text-blue-700 dark:text-blue-400" href={`tel:${PHONE}`}>
-              1-780-880-8416
-            </Link>
-          {' '} or the other ways below. I'd love a chance to connect with other like minded individuals.
-        </p>
-        <div className="flex items-center justify-start space-x-3">
-          {SOCIAL_LINKS.map((link) => (
-            // <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
-            //   {link.logo}
-            // </Magnetic>
-
-            <MagneticSocialLink key={link.label} link={link.link} label={link.label}>
-              {link.logo}
-            </MagneticSocialLink>
+      {/* Education */}
+      <Section id="education" kicker="Where I've studied" title="Education">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {EDUCATION.map((e) => (
+            <Card key={e.degree}>
+              <h3 className="font-semibold">{e.degree}</h3>
+              <p className="text-orange-700 dark:text-amber-300">{e.institution}</p>
+              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{e.dateRange}</p>
+              {e.note && <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{e.note}</p>}
+            </Card>
           ))}
         </div>
-      </motion.section>
-    </motion.main>
+      </Section>
+
+      {/* Contact */}
+      <Section id="contact" kicker="Say hello" title="Contact">
+        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-night-soft dark:to-night-soft">
+          <p className="text-lg text-stone-700 dark:text-stone-300">
+            I&apos;m looking for my next role and I&apos;d love to hear from you, whether it&apos;s about a job, my
+            research, or something you saw here. Email is the best way to reach me.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={`mailto:${EMAIL}`} className={buttonPrimary}>
+              <Mail className="h-4 w-4" /> {EMAIL}
+            </a>
+            <a href={`tel:${PHONE}`} className={buttonSecondary}>
+              <Phone className="h-4 w-4" /> {PHONE_DISPLAY}
+            </a>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+              <Linkedin className="h-4 w-4" /> LinkedIn
+            </a>
+          </div>
+        </Card>
+      </Section>
+    </main>
   )
 }
