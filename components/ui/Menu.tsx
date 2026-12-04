@@ -4,8 +4,8 @@ import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 
 const NAV_ITEMS = [
+  { name: 'Path', href: '#path' },
   { name: 'Now', href: '#now' },
-  { name: 'Experience', href: '#experience' },
   { name: 'Projects', href: '#projects' },
   { name: 'Skills', href: '#skills' },
   { name: 'Contact', href: '#contact' },
@@ -34,7 +34,7 @@ export function Menu() {
   const [open, setOpen] = useState(false)
 
   return (
-    <nav className="sticky top-0 z-20 w-full border-b border-line bg-page/85 backdrop-blur">
+    <nav className="sticky top-0 z-20 w-full border-b border-line/60 bg-page/40 backdrop-blur-md">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#top" className="font-semibold tracking-tight text-fg">
           Saheel Sarker

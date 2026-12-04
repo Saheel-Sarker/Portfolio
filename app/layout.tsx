@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from 'next-themes'
 import { Menu } from '@/components/ui/Menu'
 import { Footer } from './footer'
+import { SkyBackground } from '@/components/SkyBackground'
 import { WEBSITE_URL } from '@/lib/constants'
 
 export const viewport: Viewport = {
@@ -11,7 +12,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fff8ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#17130f' },
+    { media: '(prefers-color-scheme: dark)', color: '#17132a' },
   ],
 }
 
@@ -52,6 +53,7 @@ export default function RootLayout({
         className={`${geist.variable} bg-page font-sans text-fg antialiased`}
       >
         <ThemeProvider attribute="class" storageKey="theme" defaultTheme="light" enableSystem={false}>
+          <SkyBackground />
           <div className="flex min-h-screen w-full flex-col overflow-x-clip">
             <Menu />
             <div className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6">

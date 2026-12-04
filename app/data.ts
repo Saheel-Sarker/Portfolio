@@ -163,3 +163,50 @@ export const EDUCATION: EducationItem[] = [
     dateRange: '2018 – 2023',
   },
 ]
+
+export type PathStop = {
+  id: string
+  kind: 'work' | 'school'
+  title: string
+  org: string
+  location?: string
+  dateRange: string
+  points: string[]
+  stack?: string[]
+}
+
+const [aeternum, zenipass] = EXPERIENCE
+
+// Oldest to newest, so the line on the page tells the story in order.
+export const PATH: PathStop[] = [
+  {
+    id: 'ualberta',
+    kind: 'school',
+    title: 'BSc in Computer Science, Minor in Mathematics',
+    org: 'University of Alberta',
+    location: 'Edmonton, AB',
+    dateRange: '2018 – 2023',
+    points: [],
+  },
+  { kind: 'work', org: zenipass.company, ...zenipass },
+  { kind: 'work', org: aeternum.company, ...aeternum },
+  {
+    id: 'queens',
+    kind: 'school',
+    title: 'Master of Computer Science',
+    org: "Queen's University",
+    location: 'Kingston, ON',
+    dateRange: 'Sep 2026 – Aug 2027 (expected)',
+    points: ['Researching how the quality of AI-generated code has changed across model generations.'],
+  },
+]
+
+export const PIPELINE = [
+  {
+    step: 'Mine',
+    text: 'About 2,500 repositories mined and adapted with parallel Claude Code sessions, guided by a CLAUDE.md spec and a progress log.',
+  },
+  { step: 'Generate', text: 'Code from 2025 Cursor models and 2026 Claude models.' },
+  { step: 'Compare', text: 'The generations side by side across 500 projects.' },
+  { step: 'Measure', text: 'Complexity, code smells and warnings with SonarQube.' },
+]
