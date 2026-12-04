@@ -54,7 +54,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" storageKey="theme" defaultTheme="light" enableSystem={false}>
           <div className="flex min-h-screen w-full flex-col overflow-x-clip">
             <Menu />
-            <div className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
+            <div className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6">
               {children}
               <Footer />
             </div>

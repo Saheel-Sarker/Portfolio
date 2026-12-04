@@ -35,7 +35,7 @@ export function Menu() {
 
   return (
     <nav className="sticky top-0 z-20 w-full border-b border-line bg-page/85 backdrop-blur">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#top" className="font-semibold tracking-tight text-fg">
           Saheel Sarker
         </a>

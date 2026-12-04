@@ -1,5 +1,6 @@
 import { ArrowUpRight, FileText, Github, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Reveal } from '@/components/Reveal'
 import {
   EDUCATION,
   EMAIL,
@@ -18,14 +19,26 @@ import {
   SKILLS,
 } from './data'
 
-function Section({ id, title, kicker, children }: { id: string; title: string; kicker?: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  kicker,
+  reveal = true,
+  children,
+}: {
+  id: string
+  title: string
+  kicker?: string
+  reveal?: boolean
+  children: ReactNode
+}) {
   return (
     <section id={id} className="scroll-mt-24">
       {kicker && (
         <p className="mb-1 text-sm font-medium uppercase tracking-wider text-accent-text">{kicker}</p>
       )}
-      <h2 className="mb-6 text-2xl font-semibold tracking-tight">{title}</h2>
-      {children}
+      <h2 className="mb-8 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+      {reveal ? <Reveal>{children}</Reveal> : children}
     </section>
   )
 }
@@ -48,22 +61,6 @@ function Card({ children, className = '' }: { children: ReactNode; className?: s
   )
 }
 
-function IconLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
-  const external = href.startsWith('http')
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      title={label}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noopener noreferrer' : undefined}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-accent-soft hover:text-accent-text"
-    >
-      {children}
-    </a>
-  )
-}
-
 const buttonBase =
   'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const buttonPrimary =`${buttonBase} bg-accent text-on-accent hover:bg-accent-hover`
@@ -71,19 +68,22 @@ const buttonSecondary =`${buttonBase} border border-line bg-surface text-fg hove
 
 export default function Home() {
   return (
-    <main id="top" className="space-y-24 pb-8">
+    <main id="top" className="space-y-28 pb-8">
       {/* Hero */}
-      <section className="relative isolate pt-14 sm:pt-20">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Hi, I&apos;m {NAME.split(' ')[0]}.
+      <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center py-16">
+        <p className="text-lg font-medium text-accent-text">Hi, I&apos;m</p>
+        <h1 className="mt-2 text-6xl font-bold leading-[0.95] tracking-tighter sm:text-8xl">
+          {NAME.split(' ')[0]}
+          <br />
+          {NAME.split(' ').slice(1).join(' ')}.
         </h1>
-        <p className="mt-3 text-lg font-medium text-accent-text">{HEADLINE}</p>
-        <div className="mt-6 space-y-4 text-lg leading-relaxed text-body">
+        <p className="mt-6 max-w-2xl text-xl font-medium text-fg sm:text-2xl">{HEADLINE}</p>
+        <div className="mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-body">
           {INTRO.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
-        <p className="mt-5 inline-flex items-center gap-1.5 text-sm text-subtle">
+        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-subtle">
           <MapPin className="h-4 w-4" /> {LOCATION} · open to remote or relocation
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -159,50 +159,51 @@ export default function Home() {
       </Section>
 
       {/* Projects */}
-      <Section id="projects" kicker="Things I've built" title="Projects">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <Card key={project.id} className="flex min-w-0 flex-col p-3">
-              {project.thumbnail && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={project.thumbnail}
-                  alt={`Screenshot of ${project.name}`}
-                  loading="lazy"
-                  className="aspect-video w-full rounded-xl border border-line object-cover object-top"
-                />
-              )}
-              <div className="flex flex-1 flex-col px-2 pt-3 pb-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold">{project.name}</h3>
-                  <div className="flex">
+      <Section id="projects" kicker="Things I've built" title="Projects" reveal={false}>
+        <div className="space-y-10">
+          {PROJECTS.map((project, i) => (
+            <Reveal key={project.id} zoom>
+              <Card className="grid gap-6 p-4 sm:p-5 md:grid-cols-5 md:items-center">
+                {project.thumbnail && (
+                  <div className={`md:col-span-3 ${i % 2 === 1 ? 'md:order-2' : ''}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.thumbnail}
+                      alt={`Screenshot of ${project.name}`}
+                      loading="lazy"
+                      className="aspect-[16/10] w-full rounded-xl border border-line object-cover object-top"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 md:col-span-2">
+                  <p className="text-sm font-medium text-subtle">{String(i + 1).padStart(2, '0')}</p>
+                  <h3 className="mt-1 text-2xl font-bold tracking-tight">{project.name}</h3>
+                  <p className="mt-3 leading-relaxed text-body">{project.description}</p>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {project.stack.map((s) => (
+                      <Chip key={s}>{s}</Chip>
+                    ))}
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {project.link && (
+                      <a href={project.link} target="_blank" rel="noopener noreferrer" className={buttonPrimary}>
+                        <ArrowUpRight className="h-4 w-4" /> Visit
+                      </a>
+                    )}
                     {project.github && (
-                      <IconLink href={project.github} label={`${project.name} on GitHub`}>
-                        <Github className="h-4 w-4" />
-                      </IconLink>
+                      <a href={project.github} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+                        <Github className="h-4 w-4" /> Code
+                      </a>
                     )}
                     {project.youtube && (
-                      <IconLink href={project.youtube} label={`${project.name} demo video`}>
-                        <Youtube className="h-4 w-4" />
-                      </IconLink>
-                    )}
-                    {project.link && (
-                      <IconLink href={project.link} label={`Open ${project.name}`}>
-                        <ArrowUpRight className="h-4 w-4" />
-                      </IconLink>
+                      <a href={project.youtube} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+                        <Youtube className="h-4 w-4" /> Demo
+                      </a>
                     )}
                   </div>
                 </div>
-                <p className="mt-1 flex-1 text-sm leading-relaxed text-muted">
-                  {project.description}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {project.stack.map((s) => (
-                    <Chip key={s}>{s}</Chip>
-                  ))}
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </Reveal>
           ))}
         </div>
       </Section>
