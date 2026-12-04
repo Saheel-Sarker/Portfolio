@@ -36,8 +36,21 @@ export function Menu() {
   return (
     <nav className="sticky top-0 z-20 w-full border-b border-line/60 bg-page/40 backdrop-blur-md">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#top" className="font-semibold tracking-tight text-fg">
-          Saheel Sarker
+        <a href="#top" className="group inline-flex items-center gap-2.5" aria-label="Saheel Sarker, back to top">
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 text-sm font-extrabold tracking-tight text-white shadow-md shadow-orange-500/30 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+            SS
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden
+              className="absolute -top-1.5 -right-1.5 h-4 w-4 transition-transform duration-500 group-hover:rotate-180"
+            >
+              <path d="M12 0 C13 7 17 11 24 12 C17 13 13 17 12 24 C11 17 7 13 0 12 C7 11 11 7 12 0Z" fill="#fde68a" />
+            </svg>
+          </span>
+          <span className="leading-tight">
+            <span className="block font-bold tracking-tight text-fg">Saheel Sarker</span>
+            <span className="hidden text-xs text-subtle sm:block">Full-stack developer</span>
+          </span>
         </a>
 
         <div className="hidden items-center gap-1 md:flex">
