@@ -11,7 +11,7 @@ function Stop({ stop, index }: { stop: PathStop; index: number }) {
   return (
     <div className="relative pb-14 last:pb-0">
       <motion.span
-        className="absolute top-1 -left-[46px] flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent shadow-md ring-4 ring-page sm:-left-[54px]"
+        className="absolute top-1 -left-[46px] flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent sm:-left-[54px]"
         initial={{ scale: 0 }}
         whileInView={{ scale: 1 }}
         viewport={{ once: true, margin: '0px 0px -30% 0px' }}
@@ -85,7 +85,7 @@ export function PathTimeline({ stops }: { stops: PathStop[] }) {
   return (
     <div ref={ref} className="relative pl-12 sm:pl-16">
       <svg
-        className="absolute top-0 left-0 h-full w-10"
+        className="absolute top-5 left-0 h-[calc(100%-1.25rem)] w-10"
         viewBox="0 0 40 1000"
         preserveAspectRatio="none"
         aria-hidden
