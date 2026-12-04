@@ -1,34 +1,44 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist } from 'next/font/google'
 import './globals.css'
-import { Header } from './header'
-import { Footer } from './footer'
 import { ThemeProvider } from 'next-themes'
-
-import { ScrollProgress } from '@/components/ui/scroll-progress'
-import { Cursor } from '@/components/motion-primitives/cursor'
-import { Fireflies } from '@/components/ui/Fireflies'
 import { Menu } from '@/components/ui/Menu'
+import { Footer } from './footer'
+import { SkyBackground } from '@/components/SkyBackground'
+import { WEBSITE_URL } from '@/lib/constants'
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fff8ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#17132a' },
+  ],
 }
 
+const description =
+ "Full-stack developer (React, React Native, Node.js, Laravel, PostgreSQL, AWS) and Master of Computer Science student at Queen's researching the quality of AI-generated code."
+
 export const metadata: Metadata = {
-  title: 'Saheel Sarker - Portfolio',
-  description:
-    'Software developer with a passion for creating innovative solutions.',
+  metadataBase: new URL(WEBSITE_URL),
+  title: 'Saheel Sarker · Full-stack developer',
+  description,
+  openGraph: {
+    title: 'Saheel Sarker · Full-stack developer',
+    description,
+    url: WEBSITE_URL,
+    siteName: 'Saheel Sarker',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Saheel Sarker · Full-stack developer',
+    description,
+  },
 }
 
 const geist = Geist({
   variable: '--font-geist',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
   subsets: ['latin'],
 })
 
@@ -39,27 +49,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-
       <body
-        className={`${geist.variable} ${geistMono.variable} bg-zinc-100 tracking-tight antialiased dark:bg-zinc-950/60`}
+        className={`${geist.variable} bg-page font-sans text-fg antialiased`}
       >
-        <ScrollProgress
-          className="fixed top-0 z-20 h-1.25 bg-gray-300 dark:bg-zinc-600"
-          springOptions={{
-          bounce: 0,
-          }}
-        />
-        <ThemeProvider
-          enableSystem={true}
-          attribute="class"
-          storageKey="theme"
-          defaultTheme="system"
-        >
-          <div className="flex min-h-screen w-full flex-col font-[family-name:var(--font-inter-tight)]">
-          <Menu />
-            <div className="relative mx-auto w-full max-w-screen-sm flex-1 px-4 pt-20 overflow-hidden">
-              {/* <Fireflies></Fireflies> */}
-              <Header />
+        <ThemeProvider attribute="class" storageKey="theme" defaultTheme="light" enableSystem={false}>
+          <SkyBackground />
+          <div className="flex min-h-screen w-full flex-col overflow-x-clip">
+            <Menu />
+            <div className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6">
               {children}
               <Footer />
             </div>

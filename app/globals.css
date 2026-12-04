@@ -3,38 +3,118 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  Site colors. Change the palette here; components only use these names.
+  Light theme on :root, dark theme on .dark.
 */
+:root {
+  --page: #fff8ef;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-alt: rgba(255, 250, 242, 0.7);
+  --line: #fde7cf;
+  --fg: #1f1a17;
+  --body: #44403c;
+  --muted: #57534e;
+  --subtle: #78716c;
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: #ffefdc;
+  --accent-text: #c2410c;
+  --on-accent: #ffffff;
+}
+
+.dark {
+  --page: #17132a;
+  --surface: rgba(32, 26, 48, 0.55);
+  --surface-alt: rgba(36, 28, 52, 0.6);
+  --line: rgba(255, 255, 255, 0.1);
+  --fg: #f5f5f4;
+  --body: #d6d3d1;
+  --muted: #a8a29e;
+  --subtle: #a8a29e;
+  --accent: #fbbf24;
+  --accent-hover: #fcd34d;
+  --accent-soft: rgba(251, 191, 36, 0.14);
+  --accent-text: #fcd34d;
+  --on-accent: #0c0a09;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--line);
+  }
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-@theme {
-  --color-tan: #e9d5a1;
-
-  --animate-wiggle: wiggle 1.25s infinite;
-  @keyframes wiggle {
-    0% {
-      opacity: 1;
-    },
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.80;
-    }
-  }
-
+/* Frosted panels that let the sky show through */
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 10px 30px -12px rgba(60, 30, 10, 0.18);
+}
+.dark .glass {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.5);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+  .twinkle-star { animation: twinkle-star 2.8s ease-in-out infinite; transform-origin: center; }
+  .drift { animation: drift 18s ease-in-out infinite alternate; }
+  .drift-slow { animation: drift 26s ease-in-out infinite alternate-reverse; }
+  .marquee { animation: marquee 45s linear infinite; }
+  .ribbon:hover .marquee { animation-play-state: paused; }
+  .flow-x { animation: flow-x 1.8s ease-in-out infinite; }
+  .flow-y { animation: flow-y 1.8s ease-in-out infinite; }
+  .shooting-star { animation: shoot 13s linear infinite; }
+}
+
+/* A short bright streak with a fading tail; hidden unless motion is allowed. */
+.shooting-star {
+  position: absolute;
+  width: 140px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9));
+  opacity: 0;
+  transform: rotate(20deg);
+  transform-origin: right center;
+}
+
+@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes twinkle-star {
+  0%, 100% { opacity: 0.35; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(20deg); }
+}
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(40px); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes flow-x { 0% { left: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+@keyframes flow-y { 0% { top: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { top: calc(100% - 8px); opacity: 0; } }
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(20deg) translateX(0); }
+  1% { opacity: 1; }
+  6% { opacity: 0; transform: rotate(20deg) translateX(360px); }
+  100% { opacity: 0; transform: rotate(20deg) translateX(360px); }
+}

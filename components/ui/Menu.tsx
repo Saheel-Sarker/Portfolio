@@ -1,143 +1,219 @@
 'use client'
-import { MenuIcon, MonitorIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import React, { useEffect, useState } from 'react'
-import { AnimatedBackground } from './animated-background';
+import { AnimatePresence, motion } from 'motion/react'
+import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react'
+import { useTheme } from 'next-themes'
+import { useEffect, useRef, useState } from 'react'
 
-function ThemeSwitch() {
-  const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
+const NAV_ITEMS = [
+  { name: 'Path', id: 'path' },
+  { name: 'Now', id: 'now' },
+  { name: 'Projects', id: 'projects' },
+  { name: 'Skills', id: 'skills' },
+  { name: 'Contact', id: 'contact' },
+]
 
-  const THEMES_OPTIONS = [
-    {
-      label: 'Light',
-      id: 'light',
-      icon: <SunIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'Dark',
-      id: 'dark',
-      icon: <MoonIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'System',
-      id: 'system',
-      icon: <MonitorIcon className="h-5 w-5" />,
-    },
-  ]
+/**
+ * Which section is in the middle band of the screen. At the very bottom of the
+ * page the last section wins, since it can be too short to reach the middle.
+ * Clicking a link highlights it right away and holds it while the page scrolls there.
+ */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null)
+  const lockUntil = useRef(0)
+  const atBottom = useRef(false)
 
   useEffect(() => {
-    setMounted(true)
+    const last = NAV_ITEMS[NAV_ITEMS.length - 1].id
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (atBottom.current || Date.now() < lockUntil.current) return
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) obs.observe(el)
+    })
+    const onScroll = () => {
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8
+      if (Date.now() < lockUntil.current) return
+      if (bottom) {
+        atBottom.current = true
+        setActive(last)
+        return
+      }
+      if (atBottom.current) {
+        atBottom.current = false
+        // Let the observer take over again from the section in the middle band.
+        const mid = window.innerHeight / 2
+        const current = NAV_ITEMS.map(({ id }) => document.getElementById(id)).find((el) => {
+          const r = el?.getBoundingClientRect()
+          return r && r.top <= mid && r.bottom >= mid
+        })
+        if (current) setActive(current.id)
+      }
+      if (window.scrollY < window.innerHeight * 0.5) setActive(null)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      obs.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
-  if (!mounted) {
-    return null
+  const select = (id: string) => {
+    lockUntil.current = Date.now() + 1000
+    setActive(id)
   }
+  return [active, select] as const
+}
+
+function useScrolledPast(fraction: number) {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setPast(window.scrollY > window.innerHeight * fraction)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [fraction])
+  return past
+}
+
+function ThemeToggle() {
+  const [mounted, setMounted] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
+  useEffect(() => setMounted(true), [])
+  const isDark = mounted && resolvedTheme === 'dark'
 
   return (
-    <AnimatedBackground
-      className="pointer-events-none rounded-lg bg-zinc-100 dark:bg-zinc-800"
-      defaultValue={theme}
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.2,
-      }}
-      enableHover={false}
-      onValueChange={(id) => {
-        setTheme(id as string)
-      }}
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to sunrise theme' : 'Switch to night theme'}
+      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text"
     >
-      {THEMES_OPTIONS.map((theme) => {
-        return (
-          <button
-            key={theme.id}
-            className="inline-flex h-8 w-8 items-center justify-center text-zinc-500 transition-colors duration-100 focus-visible:outline-2 data-[checked=true]:text-zinc-950 dark:text-zinc-400 dark:data-[checked=true]:text-zinc-50"
-            type="button"
-            aria-label={`Switch to ${theme.label} theme`}
-            data-id={theme.id}
+      <AnimatePresence mode="wait" initial={false}>
+        {mounted && (
+          <motion.span
+            key={isDark ? 'moon' : 'sun'}
+            initial={{ y: 18, rotate: -90, opacity: 0 }}
+            animate={{ y: 0, rotate: 0, opacity: 1 }}
+            exit={{ y: -18, rotate: 90, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="flex"
           >
-            {theme.icon}
-          </button>
-        )
-      })}
-    </AnimatedBackground>
+            {isDark ? <MoonIcon className="h-[18px] w-[18px]" /> : <SunIcon className="h-[18px] w-[18px]" />}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
   )
 }
 
 export function Menu() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const navitems = [
-    { name: 'About Me', href: '#' },
-    { name: 'Technologies', href: '#technologies' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Education', href: '#education' },    
-    { name: 'Experience', href: '#experience' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  const [open, setOpen] = useState(false)
+  const [active, select] = useActiveSection()
+  const showName = useScrolledPast(0.6)
 
   return (
-    <div className="sticky top-0 z-10 bg-gray-200 dark:bg-zinc-950 w-full py-3.5 pb-2.25 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-5">
+      <nav className="pointer-events-auto relative">
+        <div className="glass flex items-center gap-1 rounded-full py-1.5 pr-1.5 pl-2">
+          <AnimatePresence initial={false}>
+            {showName && (
+              <motion.a
+                href="#top"
+                key="name"
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 'auto', opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden whitespace-nowrap"
+                aria-label="Back to top"
+              >
+                <span className="block px-3 font-bold tracking-tight text-fg">
+                  Saheel<span className="text-accent">.</span>
+                </span>
+              </motion.a>
+            )}
+          </AnimatePresence>
 
-      <div className="pl-4 z-20">
-        <button
-          className="md:hidden text-zinc-800 dark:text-zinc-200 z-20"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle Menu"
-        >
-          {isMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
-        </button>
-      </div>
+          {showName && <span aria-hidden className="mx-1 hidden h-5 w-px bg-line md:block" />}
 
-      <div className="hidden md:flex justify-center items-center space-x-1.75">
-          <div className="flex-1 ml-10" />
-          <AnimatedBackground
-          className="pointer-events-none rounded-lg bg-zinc-100 dark:bg-zinc-800"
-          defaultValue={navitems[0].name}
-          transition={{
-            type: 'spring',
-            bounce: 0,
-            duration: 0.2,
-          }}
-          enableHover={false}
-        >
-        {navitems.map((item, index) => (
-          <a
-            key={index}
-            href={item.href}
-            data-id={item.name}
-            className="inline-flex text-lg px-3 py-1 items-center justify-center text-zinc-700 focus-visible:outline-2 data-[checked=true]:text-zinc-950 dark:text-zinc-400 dark:data-[checked=true]:text-zinc-50 cursor-none hover:scale-105 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all duration-100 ease-in-out"
+          <ul className="hidden items-center md:flex">
+            {NAV_ITEMS.map((item) => {
+              const isActive = active === item.id
+              return (
+                <li key={item.id} className="relative">
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-accent"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => select(item.id)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`relative block rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                      isActive ? 'text-on-accent' : 'text-body hover:text-accent-text'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+
+          {!showName && <span className="px-3 text-sm font-medium text-body md:hidden">Menu</span>}
+
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-fg hover:bg-accent-soft md:hidden"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
           >
-            {item.name}
-          </a>
-        ))}
-        </AnimatedBackground>
-        <div className="flex flex-1 justify-end mr-10" >
-          <ThemeSwitch />
+            {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+          </button>
         </div>
-      </div>
 
-      {isMenuOpen && (
-        <div className="h-screen bg-white dark:bg-black flex flex-col items-center justify-center overflow-y-auto px-4 py-8 space-y-4 md:hidden z-10">
-          {navitems.map((item, index) => (
-            <a
-              key={index}
-              href={item.href}
-              className="text-zinc-700 dark:text-zinc-300 text-xl py-2"
-              onClick={() => setIsMenuOpen(false)} // Close menu on click
+        <AnimatePresence>
+          {open && (
+            <motion.ul
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              className="glass absolute top-full right-0 mt-2 w-48 origin-top-right rounded-3xl p-2 md:hidden"
+              style={{ background: 'color-mix(in srgb, var(--page) 94%, transparent)' }}
             >
-              {item.name}
-            </a>
-          ))}
-
-          <div className="mt-6">
-            <ThemeSwitch />
-          </div>
-
-          
-        </div>
-      )}
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => {
+                      select(item.id)
+                      setOpen(false)
+                    }}
+                    className={`block rounded-2xl px-4 py-2.5 font-medium ${
+                      active === item.id ? 'bg-accent text-on-accent' : 'text-fg hover:bg-accent-soft'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </nav>
     </div>
-  );
+  )
 }
