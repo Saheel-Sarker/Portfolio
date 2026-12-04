@@ -4,7 +4,6 @@ import { Reveal } from '@/components/Reveal'
 import { PathTimeline } from '@/components/PathTimeline'
 import { ResearchPipeline } from '@/components/ResearchPipeline'
 import { TiltImage } from '@/components/TiltImage'
-import { TechRibbon } from '@/components/TechRibbon'
 import { Sparkles } from '@/components/Sparkles'
 import {
   EMAIL,
@@ -109,9 +108,6 @@ export default function Home() {
           </a>
         </div>
       </section>
-
-      {/* Ribbon */}
-      <TechRibbon items={SKILLS.flatMap((g) => g.items)} />
 
       {/* Path */}
       <Section id="path" kicker="How I got here" title="My path so far" reveal={false}>
