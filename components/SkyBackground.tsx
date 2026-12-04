@@ -2,6 +2,7 @@
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { NightSky } from './NightSky'
 
 // Sky colours at the top, 35%, 70% and bottom of the page: dawn → golden → rose → dusk.
 const LIGHT = {
@@ -14,15 +15,9 @@ const DARK = {
   top: ['#17132a', '#1b1631', '#1f1733', '#140f26'],
   bottom: ['#2a2040', '#30234a', '#36214a', '#221a3d'],
   sun: ['#f7e7c4', '#f9e3b0', '#f5d6c8', '#e9d6f2'],
-  cloud: 'rgba(255,255,255,0.05)',
+  cloud: 'rgba(255,255,255,0.035)',
 }
 const STOPS = [0, 0.35, 0.7, 1]
-
-// Fixed, seeded star positions so server and client render the same thing.
-const STARS = Array.from({ length: 36 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 9301 + n * 49297) + 1) / 2) % 1
-  return { left: `${r(1) * 100}%`, top: `${r(2) * 100}%`, size: 1 + Math.round(r(3) * 2), delay: `${r(4) * 4}s` }
-})
 
 function Cloud({ className, color }: { className: string; color: string }) {
   return (
@@ -59,18 +54,13 @@ export function SkyBackground() {
 
   return (
     <motion.div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" style={{ background }}>
-      {isDark &&
-        STARS.map((s, i) => (
-          <span
-            key={i}
-            className="twinkle absolute rounded-full bg-white"
-            style={{ left: s.left, top: s.top, width: s.size, height: s.size, animationDelay: s.delay }}
-          />
-        ))}
-      <motion.div
-        className="absolute right-[-56px] h-28 w-28 rounded-full lg:right-[-40px] lg:h-40 lg:w-40 xl:right-[3vw]"
-        style={{ y: sunY, backgroundColor: sun, opacity: isDark ? 0.55 : 0.6 }}
-      />
+      {isDark && <NightSky progress={p} />}
+      {!isDark && (
+        <motion.div
+          className="absolute right-[-56px] h-28 w-28 rounded-full lg:right-[-40px] lg:h-40 lg:w-40 xl:right-[3vw]"
+          style={{ y: sunY, backgroundColor: sun, opacity: 0.6 }}
+        />
+      )}
       <motion.div className="absolute top-[18vh] left-[-60px] w-56 sm:w-72" style={{ y: cloudA }}>
         <Cloud className="drift w-full" color={pal.cloud} />
       </motion.div>

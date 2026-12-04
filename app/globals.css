@@ -88,6 +88,19 @@
   .ribbon:hover .marquee { animation-play-state: paused; }
   .flow-x { animation: flow-x 1.8s ease-in-out infinite; }
   .flow-y { animation: flow-y 1.8s ease-in-out infinite; }
+  .shooting-star { animation: shoot 13s linear infinite; }
+}
+
+/* A short bright streak with a fading tail; hidden unless motion is allowed. */
+.shooting-star {
+  position: absolute;
+  width: 140px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9));
+  opacity: 0;
+  transform: rotate(20deg);
+  transform-origin: right center;
 }
 
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
@@ -99,3 +112,9 @@
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes flow-x { 0% { left: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
 @keyframes flow-y { 0% { top: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { top: calc(100% - 8px); opacity: 0; } }
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(20deg) translateX(0); }
+  1% { opacity: 1; }
+  6% { opacity: 0; transform: rotate(20deg) translateX(360px); }
+  100% { opacity: 0; transform: rotate(20deg) translateX(360px); }
+}

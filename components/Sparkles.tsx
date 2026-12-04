@@ -11,7 +11,7 @@ export function Sparkles() {
     <>
       {SPOTS.map((s, i) => (
         <svg key={i} viewBox="0 0 24 24" aria-hidden className={`twinkle-star absolute ${s.className}`} style={{ animationDelay: s.delay }}>
-          <path d={STAR} fill="#fbbf24" />
+          <path d={STAR} className="fill-amber-400 dark:fill-white" />
         </svg>
       ))}
     </>
