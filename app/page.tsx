@@ -71,7 +71,7 @@ export default function Home() {
     <main id="top" className="space-y-28 pb-8">
       {/* Hero */}
       <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center py-16">
-        <p className="text-lg font-medium text-accent-text">Hi, I&apos;m</p>
+        <p className="text-2xl font-medium text-accent-text sm:text-3xl">Hi, I&apos;m</p>
         <h1 className="mt-2 text-6xl font-bold leading-[0.95] tracking-tighter sm:text-8xl">
           {NAME.split(' ')[0]}
           <br />
