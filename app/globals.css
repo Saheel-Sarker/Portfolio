@@ -7,35 +7,35 @@
   Light theme on :root, dark theme on .dark.
 */
 :root {
-  --page: #fafaf7;
+  --page: #fff8ef;
   --surface: #ffffff;
-  --surface-alt: #f3f6fb;
-  --line: #e4e7ec;
-  --fg: #151a23;
-  --body: #363d4a;
-  --muted: #4a5160;
-  --subtle: #6b7280;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #e8effd;
-  --accent-text: #1d4ed8;
+  --surface-alt: #fffaf2;
+  --line: #fde7cf;
+  --fg: #1f1a17;
+  --body: #44403c;
+  --muted: #57534e;
+  --subtle: #78716c;
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: #ffefdc;
+  --accent-text: #c2410c;
   --on-accent: #ffffff;
 }
 
 .dark {
-  --page: #0c1016;
-  --surface: #131925;
-  --surface-alt: #151c2a;
-  --line: #232b3a;
-  --fg: #f2f4f7;
-  --body: #d0d5dd;
-  --muted: #b3b9c4;
-  --subtle: #8a92a1;
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: #172338;
-  --accent-text: #93c5fd;
-  --on-accent: #0c1016;
+  --page: #17130f;
+  --surface: #221c17;
+  --surface-alt: #221c17;
+  --line: #2e2620;
+  --fg: #f5f5f4;
+  --body: #d6d3d1;
+  --muted: #a8a29e;
+  --subtle: #a8a29e;
+  --accent: #fbbf24;
+  --accent-hover: #fcd34d;
+  --accent-soft: #2e2620;
+  --accent-text: #fcd34d;
+  --on-accent: #0c0a09;
 }
 
 @theme inline {
