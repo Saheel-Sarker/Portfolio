@@ -30,11 +30,14 @@ type Constellation = {
   name: string
   stars: [number, number][]
   lines: [number, number][]
+  bright?: number[]
+  warm?: number[]
   className: string
   delay: number
 }
 
 // Coordinates are in a 100 x 70 box; shapes are simplified versions of the real ones.
+// Scorpius's warm star is Antares.
 const CONSTELLATIONS: Constellation[] = [
   {
     name: 'Big Dipper',
@@ -44,17 +47,23 @@ const CONSTELLATIONS: Constellation[] = [
     delay: 0.3,
   },
   {
-    name: 'Cassiopeia',
-    stars: [[6, 20], [26, 48], [46, 26], [66, 50], [90, 18]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
-    className: 'top-[50vh] right-[2vw] w-28 sm:w-40',
+    name: 'Leo',
+    stars: [[70, 58], [66, 44], [62, 30], [66, 18], [76, 10], [86, 16], [32, 34], [8, 44], [34, 52]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 8], [8, 0], [6, 8]],
+    bright: [0, 7],
+    className: 'top-[48vh] right-[2vw] w-32 sm:w-48',
     delay: 1.2,
   },
   {
-    name: 'Orion',
-    stars: [[30, 6], [70, 10], [44, 34], [52, 36], [60, 38], [28, 64], [74, 62]],
-    lines: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]],
-    className: 'top-[82vh] left-[2vw] w-28 sm:w-36',
+    name: 'Scorpius',
+    stars: [
+      [84, 4], [92, 14], [88, 26], [78, 16], [70, 24], [63, 31], [57, 39],
+      [54, 49], [50, 58], [41, 64], [29, 65], [20, 59], [17, 49], [24, 42],
+    ],
+    lines: [[0, 3], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]],
+    bright: [5],
+    warm: [5],
+    className: 'top-[80vh] left-[1vw] w-32 sm:w-48',
     delay: 2,
   },
 ]
@@ -75,7 +84,7 @@ function ConstellationArt({ c }: { c: Constellation }) {
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 0.8, delay: c.delay + i * 0.35, ease: 'easeInOut' }}
+          transition={{ duration: 0.6, delay: c.delay + i * 0.2, ease: "easeInOut" }}
         />
       ))}
       {c.stars.map(([x, y], i) => (
@@ -83,8 +92,8 @@ function ConstellationArt({ c }: { c: Constellation }) {
           key={i}
           cx={x}
           cy={y}
-          r={1.5}
-          fill="white"
+          r={c.bright?.includes(i) ? 2.2 : 1.5}
+          fill={c.warm?.includes(i) ? '#ffc9a3' : 'white'}
           className="twinkle"
           style={{ animationDelay: `${i * 0.7}s`, animationDuration: '4s' }}
         />
