@@ -74,6 +74,10 @@ export default function Home() {
     <main id="top" className="space-y-24 pb-8">
       {/* Hero */}
       <section className="relative isolate pt-14 sm:pt-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-10 -right-24 -z-10 h-72 w-72 rounded-full bg-gradient-to-br from-amber-200 via-orange-200 to-rose-200 opacity-70 blur-3xl dark:from-amber-500/20 dark:via-orange-500/15 dark:to-rose-500/10"
+        />
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Hi, I&apos;m {NAME.split(' ')[0]}.
         </h1>
