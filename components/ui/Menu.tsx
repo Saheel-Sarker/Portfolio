@@ -1,76 +1,149 @@
 'use client'
+import { AnimatePresence, motion } from 'motion/react'
 import { MenuIcon, MoonIcon, SunIcon, XIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 
 const NAV_ITEMS = [
-  { name: 'Path', href: '#path' },
-  { name: 'Now', href: '#now' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Contact', href: '#contact' },
+  { name: 'Path', id: 'path' },
+  { name: 'Now', id: 'now' },
+  { name: 'Projects', id: 'projects' },
+  { name: 'Skills', id: 'skills' },
+  { name: 'Contact', id: 'contact' },
 ]
+
+/** Which section is currently in the middle band of the screen. */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null)
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) obs.observe(el)
+    })
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.5) setActive(null)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      obs.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+  return active
+}
+
+function useScrolledPast(fraction: number) {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setPast(window.scrollY > window.innerHeight * fraction)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [fraction])
+  return past
+}
 
 function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
-
   useEffect(() => setMounted(true), [])
-
   const isDark = mounted && resolvedTheme === 'dark'
+
   return (
     <button
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-accent-text"
+      aria-label={isDark ? 'Switch to sunrise theme' : 'Switch to night theme'}
+      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text"
     >
-      {mounted ? isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" /> : <span className="h-5 w-5" />}
+      <AnimatePresence mode="wait" initial={false}>
+        {mounted && (
+          <motion.span
+            key={isDark ? 'moon' : 'sun'}
+            initial={{ y: 18, rotate: -90, opacity: 0 }}
+            animate={{ y: 0, rotate: 0, opacity: 1 }}
+            exit={{ y: -18, rotate: 90, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="flex"
+          >
+            {isDark ? <MoonIcon className="h-[18px] w-[18px]" /> : <SunIcon className="h-[18px] w-[18px]" />}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </button>
   )
 }
 
 export function Menu() {
   const [open, setOpen] = useState(false)
+  const active = useActiveSection()
+  const showName = useScrolledPast(0.6)
 
   return (
-    <nav className="sticky top-0 z-20 w-full border-b border-line/60 bg-page/40 backdrop-blur-md">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#top" className="group inline-flex items-center gap-2.5" aria-label="Saheel Sarker, back to top">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 text-sm font-extrabold tracking-tight text-white shadow-md shadow-orange-500/30 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            SS
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden
-              className="absolute -top-1.5 -right-1.5 h-4 w-4 transition-transform duration-500 group-hover:rotate-180"
-            >
-              <path d="M12 0 C13 7 17 11 24 12 C17 13 13 17 12 24 C11 17 7 13 0 12 C7 11 11 7 12 0Z" fill="#fde68a" />
-            </svg>
-          </span>
-          <span className="leading-tight">
-            <span className="block font-bold tracking-tight text-fg">Saheel Sarker</span>
-            <span className="hidden text-xs text-subtle sm:block">Full-stack developer</span>
-          </span>
-        </a>
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-5">
+      <nav className="pointer-events-auto relative">
+        <div className="glass flex items-center gap-1 rounded-full py-1.5 pr-1.5 pl-2">
+          <AnimatePresence initial={false}>
+            {showName && (
+              <motion.a
+                href="#top"
+                key="name"
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 'auto', opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden whitespace-nowrap"
+                aria-label="Back to top"
+              >
+                <span className="block px-3 font-bold tracking-tight text-fg">
+                  Saheel<span className="text-accent">.</span>
+                </span>
+              </motion.a>
+            )}
+          </AnimatePresence>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-accent-text"
-            >
-              {item.name}
-            </a>
-          ))}
-          <ThemeToggle />
-        </div>
+          {showName && <span aria-hidden className="mx-1 hidden h-5 w-px bg-line md:block" />}
 
-        <div className="flex items-center gap-1 md:hidden">
+          <ul className="hidden items-center md:flex">
+            {NAV_ITEMS.map((item) => {
+              const isActive = active === item.id
+              return (
+                <li key={item.id} className="relative">
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-accent"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`relative block rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                      isActive ? 'text-on-accent' : 'text-body hover:text-accent-text'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+
+          {!showName && <span className="px-3 text-sm font-medium text-body md:hidden">Menu</span>}
+
           <ThemeToggle />
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-body"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-fg hover:bg-accent-soft md:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -78,22 +151,34 @@ export function Menu() {
             {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         </div>
-      </div>
 
-      {open && (
-        <div className="border-t border-line px-4 pb-4 md:hidden">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-2 py-2.5 text-body hover:bg-accent-soft"
+        <AnimatePresence>
+          {open && (
+            <motion.ul
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              className="glass absolute top-full right-0 mt-2 w-48 origin-top-right rounded-3xl p-2 md:hidden"
+              style={{ background: 'color-mix(in srgb, var(--page) 94%, transparent)' }}
             >
-              {item.name}
-            </a>
-          ))}
-        </div>
-      )}
-    </nav>
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-2xl px-4 py-2.5 font-medium ${
+                      active === item.id ? 'bg-accent text-on-accent' : 'text-fg hover:bg-accent-soft'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </nav>
+    </div>
   )
 }
