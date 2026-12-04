@@ -2,24 +2,68 @@
 @plugin '@tailwindcss/typography';
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Site colors. Change the palette here; components only use these names.
+  Light theme on :root, dark theme on .dark.
+*/
+:root {
+  --page: #fafaf7;
+  --surface: #ffffff;
+  --surface-alt: #f1f7f6;
+  --line: #e3e8e6;
+  --fg: #14201e;
+  --body: #35403e;
+  --muted: #4a5654;
+  --subtle: #6b7573;
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: #e3f3f1;
+  --accent-text: #0f766e;
+  --on-accent: #ffffff;
+}
+
+.dark {
+  --page: #0c1213;
+  --surface: #121a1b;
+  --surface-alt: #132022;
+  --line: #22302f;
+  --fg: #f1f5f4;
+  --body: #d0d8d6;
+  --muted: #b2bdbb;
+  --subtle: #87938f;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: #123230;
+  --accent-text: #5eead4;
+  --on-accent: #0c1213;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-stone-200, currentColor);
+    border-color: var(--line);
   }
   html {
     scroll-behavior: smooth;
   }
-}
-
-@theme {
-  --color-cream: #fff8ef;
-  --color-cream-deep: #fdeedb;
-  --color-ink: #1f1a17;
-  --color-night: #17130f;
-  --color-night-soft: #221c17;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }

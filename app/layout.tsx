@@ -10,13 +10,13 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fff8ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#17130f' },
+    { media: '(prefers-color-scheme: light)', color: '#fafaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c1213' },
   ],
 }
 
 const description =
-  "Full-stack developer (React, React Native, Node.js, Laravel, PostgreSQL, AWS) and Master of Computer Science student at Queen's researching the quality of AI-generated code."
+ "Full-stack developer (React, React Native, Node.js, Laravel, PostgreSQL, AWS) and Master of Computer Science student at Queen's researching the quality of AI-generated code."
 
 export const metadata: Metadata = {
   metadataBase: new URL(WEBSITE_URL),
@@ -49,7 +49,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geist.variable} bg-cream font-sans text-ink antialiased dark:bg-night dark:text-stone-100`}
+        className={`${geist.variable} bg-page font-sans text-fg antialiased`}
       >
         <ThemeProvider attribute="class" storageKey="theme" defaultTheme="light" enableSystem={false}>
           <div className="flex min-h-screen w-full flex-col overflow-x-clip">

@@ -15,13 +15,13 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '80px',
-          background: 'linear-gradient(135deg, #fff8ef 0%, #fde7c8 60%, #fbcfb4 100%)',
-          color: '#1f1a17',
+          background: 'linear-gradient(135deg, #fafaf7 0%, #e3f3f1 60%, #c9ebe6 100%)',
+          color: '#14201e',
         }}
       >
         <div style={{ fontSize: 76, fontWeight: 700 }}>Saheel Sarker</div>
-        <div style={{ fontSize: 40, marginTop: 16, color: '#c2410c' }}>Full-stack developer</div>
-        <div style={{ fontSize: 30, marginTop: 28, color: '#57534e', maxWidth: 950 }}>
+        <div style={{ fontSize: 40, marginTop: 16, color: '#0f766e' }}>Full-stack developer</div>
+        <div style={{ fontSize: 30, marginTop: 28, color: '#4a5654', maxWidth: 950 }}>
           React · React Native · Node.js · Laravel · PostgreSQL · AWS. MCS student at Queen&apos;s researching the
           quality of AI-generated code.
         </div>

@@ -23,7 +23,7 @@ function ThemeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-orange-100 hover:text-orange-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-amber-300"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-soft hover:text-accent-text"
     >
       {mounted ? isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" /> : <span className="h-5 w-5" />}
     </button>
@@ -34,9 +34,9 @@ export function Menu() {
   const [open, setOpen] = useState(false)
 
   return (
-    <nav className="sticky top-0 z-20 w-full border-b border-orange-100/80 bg-cream/85 backdrop-blur dark:border-stone-800 dark:bg-night/85">
+    <nav className="sticky top-0 z-20 w-full border-b border-line bg-page/85 backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#top" className="font-semibold tracking-tight text-ink dark:text-stone-100">
+        <a href="#top" className="font-semibold tracking-tight text-fg">
           Saheel Sarker
         </a>
 
@@ -45,7 +45,7 @@ export function Menu() {
             <a
               key={item.href}
               href={item.href}
-              className="rounded-full px-3 py-1.5 text-sm text-stone-600 transition-colors hover:bg-orange-100 hover:text-orange-800 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-amber-300"
+              className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-accent-soft hover:text-accent-text"
             >
               {item.name}
             </a>
@@ -57,7 +57,7 @@ export function Menu() {
           <ThemeToggle />
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-700 dark:text-stone-200"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-body"
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -68,13 +68,13 @@ export function Menu() {
       </div>
 
       {open && (
-        <div className="border-t border-orange-100 px-4 pb-4 md:hidden dark:border-stone-800">
+        <div className="border-t border-line px-4 pb-4 md:hidden">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="block rounded-lg px-2 py-2.5 text-stone-700 hover:bg-orange-100 dark:text-stone-200 dark:hover:bg-stone-800"
+              className="block rounded-lg px-2 py-2.5 text-body hover:bg-accent-soft"
             >
               {item.name}
             </a>
